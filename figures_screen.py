@@ -88,22 +88,28 @@ def _draw_move_pattern(screen, piece, settings, x, y):
             rect = pygame.Rect(x + c * SCHEME_CELL, y + r * SCHEME_CELL, SCHEME_CELL, SCHEME_CELL)
             pygame.draw.rect(screen, color, rect)
 
+    move_highlight = pygame.Surface((SCHEME_CELL, SCHEME_CELL), pygame.SRCALPHA)
+    move_highlight.fill((120, 200, 120, 100))
+
+    capture_highlight = pygame.Surface((SCHEME_CELL, SCHEME_CELL), pygame.SRCALPHA)
+    capture_highlight.fill((255, 190, 70, 85))
+
     pattern = piece["pattern"]
+
+    screen.blit(move_highlight, (x + 2 * SCHEME_CELL, y + 2 * SCHEME_CELL))
 
     for dr, dc in pattern["moves"]:
         r, c = 2 + dr, 2 + dc
         if 0 <= r < 5 and 0 <= c < 5:
-            cx = x + c * SCHEME_CELL + SCHEME_CELL // 2
-            cy = y + r * SCHEME_CELL + SCHEME_CELL // 2
-            pygame.draw.circle(screen, (100, 255, 100), (cx, cy), 9)
+            screen.blit(move_highlight, (x + c * SCHEME_CELL, y + r * SCHEME_CELL))
 
     for dr, dc in pattern.get("captures_only", []):
         r, c = 2 + dr, 2 + dc
         if 0 <= r < 5 and 0 <= c < 5:
-            cx = x + c * SCHEME_CELL + SCHEME_CELL // 2
-            cy = y + r * SCHEME_CELL + SCHEME_CELL // 2
-            pygame.draw.circle(screen, (255, 160, 60), (cx, cy), 9)
-            pygame.draw.circle(screen, (255, 255, 255), (cx, cy), 9, 2)
+            cell_x = x + c * SCHEME_CELL
+            cell_y = y + r * SCHEME_CELL
+            screen.blit(capture_highlight, (cell_x, cell_y))
+            pygame.draw.rect(screen, (210, 160, 50), (cell_x, cell_y, SCHEME_CELL, SCHEME_CELL))
 
     center_x = x + 2 * SCHEME_CELL + SCHEME_CELL // 2
     center_y = y + 2 * SCHEME_CELL + SCHEME_CELL // 2

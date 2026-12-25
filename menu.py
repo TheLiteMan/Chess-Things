@@ -13,7 +13,7 @@ MENU_BUTTONS = {
     "quit": pygame.Rect(350, 640, 500, 60)
 }
 
-ACTIVE_BUTTONS = ("play", "figures", "settings", "quit")
+ACTIVE_BUTTONS = ("play", "bot", "figures", "settings", "quit")
 
 MENU_BG = (245, 243, 238)
 TITLE_COLOR = (45, 42, 38)

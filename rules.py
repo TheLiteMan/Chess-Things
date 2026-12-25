@@ -323,3 +323,47 @@ def is_valid_castling(board, start_row, start_col, end_row, end_col, piece, move
         return False
 
     return True
+
+def apply_move(board, start_row, start_col, end_row, end_col, moved_pieces, en_passant_target, move_history,
+               captured_pieces):
+    piece_to_move = board[start_row][start_col]
+    if piece_to_move is None:
+        return False, en_passant_target, None
+
+    is_capture = board[end_row][end_col] is not None
+    en_passant_capture = (
+        (piece_to_move == "P" or piece_to_move == "p")
+        and start_col != end_col
+        and board[end_row][end_col] is None
+    )
+    if en_passant_capture:
+        is_capture = True
+        captured_pieces.append(board[start_row][end_col])
+        board[start_row][end_col] = None
+
+    if is_capture and not en_passant_capture:
+        captured_pieces.append(board[end_row][end_col])
+
+    board[end_row][end_col] = piece_to_move
+    board[start_row][start_col] = None
+    moved_pieces.add((start_row, start_col))
+
+    if (piece_to_move == "K" or piece_to_move == "k") and abs(start_col - end_col) == 2:
+        if end_col == 6:
+            board[end_row][5] = board[end_row][7]
+            board[end_row][7] = None
+            moved_pieces.add((end_row, 7))
+        elif end_col == 2:
+            board[end_row][3] = board[end_row][0]
+            board[end_row][0] = None
+            moved_pieces.add((end_row, 0))
+
+    new_en_passant = None
+    if (piece_to_move == "P" or piece_to_move == "p") and abs(start_row - start_row) == 2:
+        new_en_passant = ((start_row + end_row) // 2, end_col)
+
+    promotion_pending = None
+    if (piece_to_move == "P" and end_row == 0) or (piece_to_move == "p" and end_row == 7):
+        promotion_pending = (end_row, end_col)
+
+    return True, new_en_passant, promotion_pending
